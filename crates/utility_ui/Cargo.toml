@@ -7,3 +7,4 @@ version = "0.1.0"
 serde.workspace = true
 
 dioxus.workspace = true
+hosh_hosh_ui_dioxus.workspace = true

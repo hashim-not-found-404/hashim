@@ -15,6 +15,8 @@ use dioxus::prelude::*;
 use use_case_home_wire_client::FormEntry;
 use use_case_home_wire_client::FormId;
 use use_case_home_wire_client::render_to_element;
+use utility_ui::hosh_hosh_ui_dioxus::style_simple::*;
+use utility_ui::hosh_hosh_ui_dioxus::*;
 
 #[derive(Debug, Clone, PartialEq, Routable)]
 pub(crate) enum Route {
@@ -47,6 +49,7 @@ fn RootLayout() -> Element {
     });
 
     rsx! {
+        StyleInjector {}
         Outlet::<Route> {}
     }
 }
@@ -224,8 +227,12 @@ fn SignIn() -> Element {
                 page.show_dialog.clone(),
                 m.user_id.clone(),
                 m.password.clone(),
-                page.error_user_id().map(|e| format!("{e:?}")),
-                page.error_password().map(|e| format!("{e:?}")),
+                page.error_user_id()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
+                page.error_password()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
                 page.async_state.clone().is_loading(),
             )
         });

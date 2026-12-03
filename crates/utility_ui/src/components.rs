@@ -2,6 +2,9 @@ use crate::domain::Dialog;
 use crate::icons::ICONS_HIDE;
 use crate::icons::ICONS_SHOW;
 use dioxus::prelude::*;
+use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
+use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
+use hosh_hosh_ui_dioxus::style_simple::TertiaryButton;
 
 #[component]
 pub fn DialogComponent(
@@ -16,24 +19,37 @@ pub fn DialogComponent(
         Dialog::Show => {
             rsx! {
                 div {
-                    label { "do you want to proceed operation {operation_name} offline" }
-                    button {
+                    style: "
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: stretch;
+                        align-items: stretch;
+                        gap: 24px;
+                    ",
+                    label {
+                        style: "
+                            font-size: var(--font-size-1);
+                            font-style: var(--font-family-1);
+                        ",
+                        "do you want to proceed operation {operation_name} offline"
+                    }
+                    PrimaryButton {
                         onclick: move |_| {
                             dont_wait_for_server_response(());
                         },
-                        "Yes"
+                        label: "Yes",
                     }
-                    button {
+                    SecondaryButton {
                         onclick: move |_| {
                             wait_for_server_response(());
                         },
-                        "No"
+                        label: "No",
                     }
-                    button {
+                    TertiaryButton {
                         onclick: move |_| {
                             cancel_operation(());
                         },
-                        "Cancel"
+                        label: "Cancel",
                     }
                 }
 
