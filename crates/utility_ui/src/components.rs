@@ -1,6 +1,4 @@
 use crate::domain::Dialog;
-use crate::icons::ICONS_HIDE;
-use crate::icons::ICONS_SHOW;
 use dioxus::prelude::*;
 use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
 use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
@@ -63,39 +61,28 @@ pub fn DialogComponent(
         }
         Dialog::Error => {
             rsx! {
-                label { "sorry you can't proceed now" }
-            }
-        }
-    }
-}
-
-#[component]
-pub fn PasswordInput(
-    password_callback: EventHandler<String>,
-    disabled: bool,
-    password: String,
-) -> Element {
-    let mut is_password_visible = use_signal(|| false);
-
-    let (input_type, icon_type) = match *is_password_visible.read() {
-        true => ("text", ICONS_SHOW),
-        false => ("password", ICONS_HIDE),
-    };
-
-    rsx! {
-        div {
-            input {
-                disabled,
-                placeholder: "Password",
-                r#type: input_type,
-                oninput: move |event| password_callback(event.value()),
-                value: password,
-            }
-            button {
-                onclick: move |_| {
-                    *is_password_visible.write() ^= true;
-                },
-                img { src: icon_type }
+                div {
+                    style: "
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: stretch;
+                        gap: 24px;
+                        padding: 24px;
+                        position: absolute;
+                        inset: 0;
+                        z-index: 50;
+                        background: color-mix(in srgb, var(--on-brand) 70%, transparent);
+                        overflow: hidden;
+                    ",
+                    label {
+                        style: "
+                            font-size: var(--font-size-1);
+                            font-family: var(--font-family-1);
+                        ",
+                        "sorry you can't proceed now"
+                    }
+                }
             }
         }
     }

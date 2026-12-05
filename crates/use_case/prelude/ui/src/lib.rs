@@ -9,6 +9,5 @@ pub use utility::ui_effect::Commander;
 pub use utility::ui_orchestration::UserConsent;
 pub use utility_ui::components::DialogComponent;
 pub use utility_ui::components::ListInput;
-pub use utility_ui::components::PasswordInput;
 pub use utility_ui::domain::Dialog;
 pub use utility_ui::hosh_hosh_ui_dioxus;
