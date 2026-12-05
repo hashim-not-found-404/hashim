@@ -261,8 +261,12 @@ fn SignUp() -> Element {
                 m.user_id.clone(),
                 m.user_name.clone(),
                 m.password.clone(),
-                page.error_user_id().map(|e| format!("{e:?}")),
-                page.error_user_name().map(|e| format!("{e:?}")),
+                page.error_user_id()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
+                page.error_user_name()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
                 page.async_state.clone().is_loading(),
             )
         });

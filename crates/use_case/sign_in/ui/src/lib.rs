@@ -34,6 +34,8 @@ pub fn Component(
                     padding: 24px;
                     border: 1px solid var(--brand);
                     border-radius: var(--radius);
+                    position: relative;
+                    overflow: hidden;
                 ",
 
                 DialogComponent {

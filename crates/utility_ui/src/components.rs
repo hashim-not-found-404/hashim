@@ -22,14 +22,20 @@ pub fn DialogComponent(
                     style: "
                         display: flex;
                         flex-direction: column;
-                        justify-content: stretch;
+                        justify-content: center;
                         align-items: stretch;
                         gap: 24px;
+                        padding: 24px;
+                        position: absolute;
+                        inset: 0;
+                        z-index: 50;
+                        background: color-mix(in srgb, var(--on-brand) 70%, transparent);
+                        overflow: hidden;
                     ",
                     label {
                         style: "
                             font-size: var(--font-size-1);
-                            font-style: var(--font-family-1);
+                            font-family: var(--font-family-1);
                         ",
                         "do you want to proceed operation {operation_name} offline"
                     }
