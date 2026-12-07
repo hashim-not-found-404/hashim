@@ -1732,7 +1732,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2166,7 +2166,7 @@ dependencies = [
 [[package]]
 name = "hosh_hosh_ui_dioxus"
 version = "0.1.0"
-source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#30114dd42031f7263b640649a3656b541071f407"
+source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#9f75f8d2ab5bc00e2a3bf877fe8a49b2c1f18974"
 dependencies = [
  "dioxus",
  "interface",
@@ -2462,7 +2462,7 @@ dependencies = [
 [[package]]
 name = "interface"
 version = "0.1.0"
-source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#30114dd42031f7263b640649a3656b541071f407"
+source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#9f75f8d2ab5bc00e2a3bf877fe8a49b2c1f18974"
 dependencies = [
  "dioxus",
 ]
@@ -3336,7 +3336,7 @@ dependencies = [
 [[package]]
 name = "prelude"
 version = "0.1.0"
-source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#30114dd42031f7263b640649a3656b541071f407"
+source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#9f75f8d2ab5bc00e2a3bf877fe8a49b2c1f18974"
 dependencies = [
  "dioxus",
  "interface",
@@ -3731,7 +3731,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4241,7 +4241,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 [[package]]
 name = "style_simple"
 version = "0.1.0"
-source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#30114dd42031f7263b640649a3656b541071f407"
+source = "git+https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git#9f75f8d2ab5bc00e2a3bf877fe8a49b2c1f18974"
 dependencies = [
  "prelude",
 ]
@@ -6323,7 +6323,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
