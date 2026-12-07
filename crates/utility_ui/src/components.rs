@@ -23,7 +23,6 @@ pub fn DialogComponent(
                         justify-content: center;
                         align-items: stretch;
                         gap: 24px;
-                        padding: 24px;
                         position: absolute;
                         inset: 0;
                         z-index: 50;
@@ -68,7 +67,6 @@ pub fn DialogComponent(
                         justify-content: center;
                         align-items: stretch;
                         gap: 24px;
-                        padding: 24px;
                         position: absolute;
                         inset: 0;
                         z-index: 50;

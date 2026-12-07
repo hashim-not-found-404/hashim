@@ -21,65 +21,64 @@ pub fn Component(
                 min-height: 100vh;
             ",
 
-            div {
-                style: "
-                    display: flex;
-                    flex-direction: column;
-                    gap: 24px;
-                    padding: 24px;
-                    border: 1px solid var(--brand);
-                    border-radius: var(--radius);
-                    position: relative;
-                    overflow: hidden;
-                ",
+            Card {
+                div {
+                    style: "
+                        display: flex;
+                        flex-direction: column;
+                        gap: 24px;
+                        position: relative;
+                        overflow: hidden;
+                    ",
 
-                DialogComponent {
-                    dont_wait_for_server_response: move || {
-                        sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
-                    },
-                    wait_for_server_response: move || {
-                        sender(Intent::Consent(UserConsent::WaitForServerResponse));
-                    },
-                    cancel_operation: move || {
-                        sender(Intent::Consent(UserConsent::CancelOperation));
-                    },
-                    operation_name: "sign in",
-                    show_dialog,
-                }
+                    DialogComponent {
+                        dont_wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
+                        },
+                        wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::WaitForServerResponse));
+                        },
+                        cancel_operation: move || {
+                            sender(Intent::Consent(UserConsent::CancelOperation));
+                        },
+                        operation_name: "sign in",
+                        show_dialog,
+                    }
 
-                InputField {
-                    disabled: is_loading,
-                    label: "User Id",
-                    oninput: move |event: FormEvent| {
-                        sender(Intent::UserId(event.value()));
-                    },
-                    value: user_id,
-                    error: error_user_id,
-                }
+                    InputField {
+                        disabled: is_loading,
+                        label: "User Id",
+                        oninput: move |event: FormEvent| {
+                            sender(Intent::UserId(event.value()));
+                        },
+                        value: user_id,
+                        error: error_user_id,
+                    }
 
-                PasswordField {
-                    label: "Password",
-                    disabled: is_loading,
-                    oninput: move |p: FormEvent| {
-                        sender(Intent::Password(p.value()));
-                    },
-                    value: password,
-                    error: error_password,
-                }
+                    PasswordField {
+                        label: "Password",
+                        disabled: is_loading,
+                        oninput: move |p: FormEvent| {
+                            sender(Intent::Password(p.value()));
+                        },
+                        value: password,
+                        error: error_password,
+                    }
 
-                PrimaryButton {
-                    disabled: is_loading,
-                    onclick: move |_| {
-                        sender(Intent::Submit);
-                    },
-                    label: "Sign In",
-                }
-                TertiaryButton {
-                    disabled: is_loading,
-                    onclick: move |_| {
-                        on_go_to_sign_up(());
-                    },
-                    label: "Sign Up",
+                    PrimaryButton {
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            sender(Intent::Submit);
+                        },
+                        label: "Sign In",
+                    }
+                    TertiaryButton {
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            on_go_to_sign_up(());
+                        },
+                        label: "Sign Up",
+                    }
                 }
             }
         }

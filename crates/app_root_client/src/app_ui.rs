@@ -11,7 +11,9 @@ use crate::wire::AccountForm;
 use crate::wire::BranchForm;
 use crate::wire::CompanyForm;
 use crate::wire::JournalForm;
+use dioxus::prelude::document;
 use dioxus::prelude::*;
+use std::ops::Deref;
 use use_case_home_wire_client::FormEntry;
 use use_case_home_wire_client::FormId;
 use use_case_home_wire_client::render_to_element;
@@ -75,6 +77,45 @@ pub(crate) fn App() -> Element {
     }
 }
 
+const PAGE: &str = "
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0 auto;
+    max-width: 960px;
+    padding: 24px;
+    width: 100%;
+";
+
+const LIST: &str = "
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+";
+
+const CARD_HEADER: &str = "
+    align-items: center;
+    border-bottom: 1px solid var(--glass);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    padding-bottom: var(--space-5);
+";
+
+const ACTIONS: &str = "
+    display: flex;
+    gap: 8px;
+";
+
+const FORM_KINDS: [&str; 5] = [
+    "Account",
+    "Branch",
+    "Company",
+    "Account for Branch",
+    "Journal",
+];
+
 #[component]
 fn Home() -> Element {
     let (
@@ -111,74 +152,45 @@ fn Home() -> Element {
         )
     });
 
+    let kind_names: Vec<String> = FORM_KINDS.iter().map(|k| k.to_string()).collect();
+
     rsx! {
-        use_case_select_default_company_wire_client::Component {
-            sender: move |i| send(use_case_select_default_company_wire_client::Message::Intent(i)),
-            user_name,
-            is_loading: is_loading_companies,
-            companies,
-            branches,
-            selected_company,
-            selected_company_name,
-            selected_branch,
-            selected_branch_name,
-        }
+        div { style: PAGE,
 
-        div {
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(AccountForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Account"
+            use_case_select_default_company_wire_client::Component {
+                sender: move |i| send(use_case_select_default_company_wire_client::Message::Intent(i)),
+                user_name,
+                is_loading: is_loading_companies,
+                companies,
+                branches,
+                selected_company,
+                selected_company_name,
+                selected_branch,
+                selected_branch_name,
             }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(BranchForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Branch"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(CompanyForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Company"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(AccountForBranchForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Account for Branch"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(JournalForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Journal"
-            }
-        }
 
-        for entry in forms.iter() {
-            FormInstance { key: "{entry.id:?}", entry: entry.clone() }
+            ComboBox {
+                label: "Add form",
+                value: None,
+                list: kind_names,
+                onselect: move |i: usize| {
+                    let intent = match i {
+                        0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
+                        1 => use_case_home_wire_client::Intent::AddForm(Box::new(BranchForm::default())),
+                        2 => use_case_home_wire_client::Intent::AddForm(Box::new(CompanyForm::default())),
+                        3 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForBranchForm::default())),
+                        4 => use_case_home_wire_client::Intent::AddForm(Box::new(JournalForm::default())),
+                        _ => return,
+                    };
+                    send(use_case_home_wire_client::Message::Intent(intent));
+                },
+            }
+
+            div { style: LIST,
+                for entry in forms.iter() {
+                    FormInstance { key: "{entry.id:?}", entry: entry.clone() }
+                }
+            }
         }
     }
 }
@@ -189,28 +201,44 @@ fn FormInstance(entry: FormEntry) -> Element {
     let form = entry.form;
 
     let is_loading = form.is_loading();
+    let id_text = format!("{:?}", form_id.deref());
 
     let model_snapshot: TypeGlobalModel = with_model(|m| m.clone());
     let rendered = render_to_element(form.as_ref(), form_id, &model_snapshot, &COMMANDER);
 
     rsx! {
-        div {
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::CopyForm(form_id),
-                    ),
-                ),
-                "Copy"
-            }
-            button {
-                disabled: is_loading,
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::DeleteForm(form_id),
-                    ),
-                ),
-                "X"
+        Card {
+            div { style: CARD_HEADER,
+                div { style: "display: flex; align-items: center; gap: 12px;",
+                    TertiaryButton {
+                        label: id_text.clone(),
+                        onclick: move |_| {
+                            let js = format!("navigator.clipboard.writeText({:?})", id_text);
+                            document::eval(&js);
+                        },
+                        description: "Copy Form ID",
+                    }
+                }
+
+                div { style: ACTIONS,
+                    SecondaryButton {
+                        label: "Copy",
+                        onclick: move |_| {
+                            send(use_case_home_wire_client::Message::Intent(
+                                use_case_home_wire_client::Intent::CopyForm(form_id),
+                            ));
+                        },
+                    }
+                    TertiaryButton {
+                        label: "Delete",
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            send(use_case_home_wire_client::Message::Intent(
+                                use_case_home_wire_client::Intent::DeleteForm(form_id),
+                            ));
+                        },
+                    }
+                }
             }
 
             {rendered}

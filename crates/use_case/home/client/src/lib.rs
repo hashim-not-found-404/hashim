@@ -2,11 +2,20 @@ use serde::Serialize;
 use std::any::Any;
 use std::fmt::Debug;
 use std::future::Future;
+use std::ops::Deref;
 use std::pin::Pin;
 use use_case_prelude_client::*;
 
 #[derive(Debug, Clone, Copy, Eq, Hash, PartialEq, Serialize)]
 pub struct FormId(u32);
+
+impl Deref for FormId {
+    type Target = u32;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 
 impl From<u32> for FormId {
     fn from(value: u32) -> Self {
