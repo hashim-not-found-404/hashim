@@ -430,6 +430,7 @@ fn FormInstance(entry: FormEntry) -> Element {
                     min-width: calc(var(--dialog-width) + var(--space-5) * 2);
                     position: relative;
                     padding-top: var(--space-5);
+                    overflow: hidden;
                 ",
                 {rendered}
             }
