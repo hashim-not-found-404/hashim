@@ -4,6 +4,38 @@ use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
 use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
 use hosh_hosh_ui_dioxus::style_simple::TertiaryButton;
 
+const DIALOG_OVERLAY: &str = "
+    background: color-mix(in srgb, var(--on-brand) 70%, transparent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    inset: 0;
+    overflow: hidden;
+    padding: var(--space-5);
+    position: absolute;
+    z-index: 50;
+";
+
+const DIALOG_PANEL: &str = "
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: var(--space-4);
+    height: var(--dialog-height);
+    padding: var(--space-5);
+    text-align: center;
+    width: min(100%, 360px);
+";
+
+const DIALOG_MESSAGE: &str = "
+    color: var(--brand);
+    font-family: var(--font-family-1);
+    font-size: var(--font-size-1);
+    line-height: 1.4;
+    margin: 0;
+";
+
 #[component]
 pub fn DialogComponent(
     dont_wait_for_server_response: EventHandler,
@@ -14,75 +46,34 @@ pub fn DialogComponent(
 ) -> Element {
     match show_dialog {
         Dialog::Hide => rsx! {},
-        Dialog::Show => {
-            rsx! {
-                div {
-                    style: "
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: center;
-                        align-items: stretch;
-                        gap: 24px;
-                        position: absolute;
-                        inset: 0;
-                        z-index: 50;
-                        background: color-mix(in srgb, var(--on-brand) 70%, transparent);
-                        overflow: hidden;
-                    ",
-                    label {
-                        style: "
-                            font-size: var(--font-size-1);
-                            font-family: var(--font-family-1);
-                        ",
+        Dialog::Show => rsx! {
+            div { style: DIALOG_OVERLAY,
+                div { style: DIALOG_PANEL,
+                    label { style: DIALOG_MESSAGE,
                         "do you want to proceed operation {operation_name} offline"
                     }
                     PrimaryButton {
-                        onclick: move |_| {
-                            dont_wait_for_server_response(());
-                        },
+                        onclick: move |_| dont_wait_for_server_response(()),
                         label: "Yes",
                     }
                     SecondaryButton {
-                        onclick: move |_| {
-                            wait_for_server_response(());
-                        },
+                        onclick: move |_| wait_for_server_response(()),
                         label: "No",
                     }
                     TertiaryButton {
-                        onclick: move |_| {
-                            cancel_operation(());
-                        },
+                        onclick: move |_| cancel_operation(()),
                         label: "Cancel",
                     }
                 }
-
             }
-        }
-        Dialog::Error => {
-            rsx! {
-                div {
-                    style: "
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: center;
-                        align-items: stretch;
-                        gap: 24px;
-                        position: absolute;
-                        inset: 0;
-                        z-index: 50;
-                        background: color-mix(in srgb, var(--on-brand) 70%, transparent);
-                        overflow: hidden;
-                    ",
-                    label {
-                        style: "
-                            font-size: var(--font-size-1);
-                            font-family: var(--font-family-1);
-                        ",
-                        "sorry you can't proceed now"
-                    }
+        },
+        Dialog::Error => rsx! {
+            div { style: DIALOG_OVERLAY,
+                div { style: DIALOG_PANEL,
+                    label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
                 }
             }
-        }
+        },
     }
 }
 

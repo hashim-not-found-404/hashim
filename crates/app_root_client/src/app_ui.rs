@@ -50,8 +50,11 @@ fn RootLayout() -> Element {
         navigator().push(desired_route());
     });
 
+    const STYLES: Asset = asset!("./style.css");
+
     rsx! {
         StyleInjector {}
+        Stylesheet { href: STYLES }
         Outlet::<Route> {}
     }
 }
@@ -422,7 +425,11 @@ fn FormInstance(entry: FormEntry) -> Element {
             }
 
             div {
-                style: "padding-top: var(--space-5);",
+                style: "
+                    min-height: calc(var(--dialog-height) + var(--space-5) * 2);
+                    position: relative;
+                    padding-top: var(--space-5);
+                ",
                 {rendered}
             }
         }
