@@ -177,7 +177,7 @@ where
     }
 
     fn name(&self) -> &str {
-        "create account"
+        "create branch"
     }
 }
 
