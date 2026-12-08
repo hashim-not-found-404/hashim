@@ -2,11 +2,20 @@ use serde::Serialize;
 use std::any::Any;
 use std::fmt::Debug;
 use std::future::Future;
+use std::ops::Deref;
 use std::pin::Pin;
 use use_case_prelude_client::*;
 
 #[derive(Debug, Clone, Copy, Eq, Hash, PartialEq, Serialize)]
 pub struct FormId(u32);
+
+impl Deref for FormId {
+    type Target = u32;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 
 impl From<u32> for FormId {
     fn from(value: u32) -> Self {
@@ -35,6 +44,7 @@ pub trait FormLocalModel: Any + Debug + Send + Sync + 'static + DynClone {
     /// `UpdaterTrait` uses, so `form_sender` can route back into the
     /// correct form handler.
     fn render(&self, form_id: FormId, model: &dyn Any, commander: &Commander) -> Box<dyn Any>;
+    fn name(&self) -> &str;
 }
 
 clone_trait_object!(FormLocalModel);

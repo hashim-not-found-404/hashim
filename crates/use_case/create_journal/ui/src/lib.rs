@@ -1,6 +1,35 @@
 use use_case_create_journal_client::Intent;
 use use_case_prelude_ui::*;
 
+const ROOT: &str = "
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    position: relative;
+    min-height: inherit;
+";
+
+const COLUMN: &str = "
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    width: 100%;
+";
+
+const RESOLVED: &str = "
+    color: var(--brand);
+    font-size: var(--font-size-2);
+    margin: 0;
+    opacity: 0.6;
+";
+
+const ACTIONS: &str = "
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+";
+
 #[component]
 pub fn Component(
     sender: EventHandler<Intent>,
@@ -22,8 +51,23 @@ pub fn Component(
         sender(Intent::UnSubscribe);
     });
 
+    let company_rows: Vec<[String; 2]> = list_of_company_name_and_uuid
+        .iter()
+        .map(|(uuid, name)| [name.clone(), uuid.to_string()])
+        .collect();
+
+    let company_error = match company_name_error {
+        Some(message) => WarningAndError::Error(message),
+        None => WarningAndError::None,
+    };
+
+    let name_msg = match name_error {
+        Some(message) => WarningAndError::Error(message),
+        None => WarningAndError::None,
+    };
+
     rsx! {
-        div {
+        div { style: ROOT,
             DialogComponent {
                 dont_wait_for_server_response: move || {
                     sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
@@ -38,54 +82,56 @@ pub fn Component(
                 show_dialog,
             }
 
-            ListInput {
-                disabled: is_loading,
-                placeholder: "type company name or use default",
-                selected_item: company_name,
-                on_input: move |a| sender(Intent::CompanyName(a)),
-                on_select: move |a| sender(Intent::SelectedCompany(a)),
-                list: list_of_company_name_and_uuid,
-                row_renderer: Callback::new(move |a: (CompanyUuid, String)| {
-                    let bytes = a.0;
-                    let bytes = bytes.to_string();
-                    rsx! {
-                        button { disabled: is_loading, "{a.1} [{bytes}]" }
-                    }
-                }),
-            }
-            if let Some(err) = company_name_error {
-                label { {err} }
-            }
-            if let Some(uuid) = resolved_company_uuid {
-                label { "{uuid}" }
-            }
-
-            input {
-                disabled: is_loading,
-                placeholder: "Journal Name",
-                oninput: move |event| sender(Intent::Name(event.value())),
-                value: name,
-            }
-            if let Some(err) = name_error {
-                label { {err} }
-            }
-
             div {
-                label { "Does this journal track quantity?" }
-                input {
+                style: COLUMN,
+                InputFieldWithList::<2> {
+                    label: "Company",
+                    placeholder: "type company name or use default",
+                    value: company_name,
                     disabled: is_loading,
-                    r#type: "checkbox",
-                    checked: is_it_contain_quantity,
-                    onchange: move |event| {
-                        sender(Intent::IsItContainQuantity(event.value().parse().unwrap_or_default()));
+                    error: company_error,
+                    list: company_rows,
+                    oninput: move |event: FormEvent| {
+                        sender(Intent::CompanyName(event.value()));
+                    },
+                    onselect: move |i: usize| {
+                        sender(Intent::SelectedCompany(i));
+                    },
+                }
+
+                if let Some(uuid) = resolved_company_uuid {
+                    p { style: RESOLVED, "resolved company: {uuid}" }
+                }
+
+                InputField {
+                    label: "Journal name",
+                    placeholder: "e.g. Cash movements",
+                    value: name,
+                    disabled: is_loading,
+                    error: name_msg,
+                    oninput: move |event: FormEvent| {
+                        sender(Intent::Name(event.value()));
+                    },
+                }
+
+                CheckBox {
+                    label: "Track quantity",
+                    value: is_it_contain_quantity,
+                    disabled: is_loading,
+                    onclick: move |_| {
+                        sender(Intent::IsItContainQuantity(!is_it_contain_quantity));
                     },
                 }
             }
 
-            button {
-                disabled: is_loading,
-                onclick: move |_| sender(Intent::Submit),
-                "Submit"
+            div { style: ACTIONS,
+                PrimaryButton {
+                    label: "submit",
+                    disabled: is_loading,
+                    onclick: move |_| {
+                        sender(Intent::Submit);
+                    },
+                }
             }
         }
     }

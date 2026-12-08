@@ -175,6 +175,10 @@ where
             }
         })
     }
+
+    fn name(&self) -> &str {
+        "create branch"
+    }
 }
 
 pub struct WrapperGlobalChange<Mdl> {

@@ -1,7 +1,37 @@
 use crate::domain::Dialog;
-use crate::icons::ICONS_HIDE;
-use crate::icons::ICONS_SHOW;
 use dioxus::prelude::*;
+use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
+use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
+use hosh_hosh_ui_dioxus::style_simple::TertiaryButton;
+
+const DIALOG_OVERLAY: &str = "
+    background: color-mix(in srgb, var(--on-brand) 70%, transparent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    inset: 0;
+    position: absolute;
+    z-index: 50;
+";
+
+const DIALOG_PANEL: &str = "
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: var(--space-5);
+    text-align: center;
+    height: var(--dialog-height);
+    width: var(--dialog-width);
+";
+
+const DIALOG_MESSAGE: &str = "
+    color: var(--brand);
+    font-family: var(--font-family-1);
+    font-size: var(--font-size-1);
+    line-height: 1.4;
+    margin: 0;
+";
 
 #[component]
 pub fn DialogComponent(
@@ -13,69 +43,34 @@ pub fn DialogComponent(
 ) -> Element {
     match show_dialog {
         Dialog::Hide => rsx! {},
-        Dialog::Show => {
-            rsx! {
-                div {
-                    label { "do you want to proceed operation {operation_name} offline" }
-                    button {
-                        onclick: move |_| {
-                            dont_wait_for_server_response(());
-                        },
-                        "Yes"
+        Dialog::Show => rsx! {
+            div { style: DIALOG_OVERLAY,
+                div { style: DIALOG_PANEL,
+                    label { style: DIALOG_MESSAGE,
+                        "do you want to proceed operation {operation_name} offline"
                     }
-                    button {
-                        onclick: move |_| {
-                            wait_for_server_response(());
-                        },
-                        "No"
+                    PrimaryButton {
+                        onclick: move |_| dont_wait_for_server_response(()),
+                        label: "Yes",
                     }
-                    button {
-                        onclick: move |_| {
-                            cancel_operation(());
-                        },
-                        "Cancel"
+                    SecondaryButton {
+                        onclick: move |_| wait_for_server_response(()),
+                        label: "No",
+                    }
+                    TertiaryButton {
+                        onclick: move |_| cancel_operation(()),
+                        label: "Cancel",
                     }
                 }
-
             }
-        }
-        Dialog::Error => {
-            rsx! {
-                label { "sorry you can't proceed now" }
+        },
+        Dialog::Error => rsx! {
+            div { style: DIALOG_OVERLAY,
+                div { style: DIALOG_PANEL,
+                    label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
+                }
             }
-        }
-    }
-}
-
-#[component]
-pub fn PasswordInput(
-    password_callback: EventHandler<String>,
-    disabled: bool,
-    password: String,
-) -> Element {
-    let mut is_password_visible = use_signal(|| false);
-
-    let (input_type, icon_type) = match *is_password_visible.read() {
-        true => ("text", ICONS_SHOW),
-        false => ("password", ICONS_HIDE),
-    };
-
-    rsx! {
-        div {
-            input {
-                disabled,
-                placeholder: "Password",
-                r#type: input_type,
-                oninput: move |event| password_callback(event.value()),
-                value: password,
-            }
-            button {
-                onclick: move |_| {
-                    *is_password_visible.write() ^= true;
-                },
-                img { src: icon_type }
-            }
-        }
+        },
     }
 }
 

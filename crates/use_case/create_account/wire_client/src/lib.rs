@@ -171,6 +171,10 @@ where
             }
         })
     }
+
+    fn name(&self) -> &str {
+        "create account"
+    }
 }
 
 pub struct WrapperGlobalChange<Mdl> {

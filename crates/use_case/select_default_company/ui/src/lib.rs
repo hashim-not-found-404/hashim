@@ -21,99 +21,100 @@ pub fn Component(
         sender(Intent::UnSubscribe);
     });
 
-    let mut show_companies = use_signal(|| false);
-    let mut show_branches = use_signal(|| false);
+    let company_names: Vec<String> = companies.iter().map(|(_, name)| name.clone()).collect();
+    let company_uuids: Vec<CompanyUuid> = companies.iter().map(|(uuid, _)| uuid.clone()).collect();
+    let branch_names: Vec<String> = branches.iter().map(|(_, name)| name.clone()).collect();
+    let branch_uuids: Vec<BranchUuid> = branches.iter().map(|(uuid, _)| uuid.clone()).collect();
 
-    let companies_open = *show_companies.read();
-    let branches_open = *show_branches.read();
-
-    let company_label = selected_company_name
-        .clone()
-        .unwrap_or_else(|| "select company".to_string());
-    let branch_label = selected_branch_name
-        .clone()
-        .unwrap_or_else(|| "select branch".to_string());
     let has_company = selected_company.is_some();
 
+    let status = if is_loading {
+        Some("loading…")
+    } else if companies.is_empty() {
+        Some("no companies")
+    } else if has_company && branches.is_empty() {
+        Some("no branches for this company")
+    } else {
+        None
+    };
+
+    let company_uuids_for_select = company_uuids.clone();
+    let branch_uuids_for_select = branch_uuids.clone();
+
     rsx! {
-        div {
-            span { "{user_name}" }
-            span { " > " }
-
+        Card {
             div {
-                button {
-                    onclick: move |_| {
-                        *show_companies.write() ^= true;
-                        *show_branches.write() = false;
-                    },
-                    "{company_label}"
-                }
+                style: "
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    width: 100%;
+                ",
 
-                if companies_open {
+                // the row: USER / company / branch
+                div {
+                    style: "
+                        align-items: center;
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 12px;
+                    ",
+
+                    span {
+                        style: "
+                            color: var(--brand);
+                            font-size: var(--font-size-1);
+                            font-weight: bold;
+                            letter-spacing: 0.05em;
+                        ",
+                        "{user_name}"
+                    }
+
                     div {
-                        if is_loading {
-                            span { "loading companies…" }
-                        } else if companies.is_empty() {
-                            span { "no companies" }
-                        } else {
-                            for (uuid, name) in companies.iter() {
-                                {
-                                    let uuid = uuid.clone();
-                                    let name = name.clone();
-                                    rsx! {
-                                        button {
-                                            onclick: move |_| {
-                                                sender(Intent::SelectCompany(uuid.clone()));
-                                                *show_companies.write() = false;
-                                            },
-                                            "{name}"
-                                        }
-                                    }
+                        style: "
+                            flex: 1 1 180px;
+                            min-width: 0;
+                        ",
+                        ComboBox {
+                            label: "Company",
+                            value: selected_company_name,
+                            list: company_names,
+                            disabled: is_loading,
+                            onselect: move |index: usize| {
+                                if let Some(uuid) = company_uuids_for_select.get(index) {
+                                    sender(Intent::SelectCompany(uuid.clone()));
                                 }
-                            }
+                            },
+                        }
+                    }
+
+                    div {
+                        style: "
+                            flex: 1 1 180px;
+                            min-width: 0;
+                        ",
+                        ComboBox {
+                            label: "Branch",
+                            value: selected_branch_name,
+                            list: branch_names,
+                            disabled: is_loading || !has_company,
+                            onselect: move |index: usize| {
+                                if let Some(uuid) = branch_uuids_for_select.get(index) {
+                                    sender(Intent::SelectBranch(uuid.clone()));
+                                }
+                            },
                         }
                     }
                 }
-            }
 
-            span { " > " }
-
-            div {
-                button {
-                    disabled: !has_company,
-                    onclick: move |_| {
-                        if !has_company {
-                            return;
-                        }
-                        *show_branches.write() ^= true;
-                        *show_companies.write() = false;
-                    },
-                    "{branch_label}"
-                }
-
-                if branches_open && has_company {
-                    div {
-                        if is_loading {
-                            span { "loading branches…" }
-                        } else if branches.is_empty() {
-                            span { "no branches for this company" }
-                        } else {
-                            for (uuid, name) in branches.iter() {
-                                {
-                                    let uuid = uuid.clone();
-                                    let name = name.clone();
-                                    rsx! {
-                                        button {
-                                            onclick: move |_| {
-                                                sender(Intent::SelectBranch(uuid.clone()));
-                                                *show_branches.write() = false;
-                                            },
-                                            "{name}"
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                if let Some(text) = status {
+                    p {
+                        style: "
+                            color: color-mix(in srgb, var(--brand) 50%, transparent);
+                            font-size: var(--font-size-2);
+                            margin: 0;
+                        ",
+                        "{text}"
                     }
                 }
             }

@@ -8,62 +8,80 @@ pub fn Component(
     show_dialog: Dialog,
     user_id: String,
     password: String,
-    error_user_id: Option<String>,
-    error_password: Option<String>,
+    error_user_id: WarningAndError,
+    error_password: WarningAndError,
     is_loading: bool,
 ) -> Element {
     rsx! {
         div {
-            DialogComponent {
-                dont_wait_for_server_response: move || {
-                    sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
-                },
-                wait_for_server_response: move || {
-                    sender(Intent::Consent(UserConsent::WaitForServerResponse));
-                },
-                cancel_operation: move || {
-                    sender(Intent::Consent(UserConsent::CancelOperation));
-                },
-                operation_name: "sign in",
-                show_dialog,
-            }
+            style: "
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+            ",
 
-            input {
-                disabled: is_loading,
-                placeholder: "User Id",
-                oninput: move |event| {
-                    sender(Intent::UserId(event.value()));
-                },
-                value: user_id,
-            }
-            if let Some(error) = error_user_id {
-                label { {error} }
-            }
+            Card {
+                div {
+                    style: "
+                        display: flex;
+                        flex-direction: column;
+                        gap: var(--space-5);
+                        position: relative;
+                        overflow: hidden;
+                        min-height: var(--dialog-height);
+                        min-width: var(--dialog-width);
+                    ",
 
-            PasswordInput {
-                disabled: is_loading,
-                password_callback: move |p| {
-                    sender(Intent::Password(p));
-                },
-                password,
-            }
-            if let Some(error) = error_password {
-                label { {error} }
-            }
+                    DialogComponent {
+                        dont_wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
+                        },
+                        wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::WaitForServerResponse));
+                        },
+                        cancel_operation: move || {
+                            sender(Intent::Consent(UserConsent::CancelOperation));
+                        },
+                        operation_name: "sign in",
+                        show_dialog,
+                    }
 
-            button {
-                disabled: is_loading,
-                onclick: move |_| {
-                    sender(Intent::Submit);
-                },
-                "Sign In"
-            }
-            button {
-                disabled: is_loading,
-                onclick: move |_| {
-                    on_go_to_sign_up(());
-                },
-                "Sign Up"
+                    InputField {
+                        disabled: is_loading,
+                        label: "User Id",
+                        oninput: move |event: FormEvent| {
+                            sender(Intent::UserId(event.value()));
+                        },
+                        value: user_id,
+                        error: error_user_id,
+                    }
+
+                    PasswordField {
+                        label: "Password",
+                        disabled: is_loading,
+                        oninput: move |p: FormEvent| {
+                            sender(Intent::Password(p.value()));
+                        },
+                        value: password,
+                        error: error_password,
+                    }
+
+                    PrimaryButton {
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            sender(Intent::Submit);
+                        },
+                        label: "Sign In",
+                    }
+                    TertiaryButton {
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            on_go_to_sign_up(());
+                        },
+                        label: "Sign Up",
+                    }
+                }
             }
         }
     }

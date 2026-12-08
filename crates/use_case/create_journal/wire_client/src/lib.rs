@@ -174,6 +174,10 @@ where
             }
         })
     }
+
+    fn name(&self) -> &str {
+        "create journal"
+    }
 }
 
 pub struct WrapperGlobalChange<Mdl> {

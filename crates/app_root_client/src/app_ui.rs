@@ -11,10 +11,14 @@ use crate::wire::AccountForm;
 use crate::wire::BranchForm;
 use crate::wire::CompanyForm;
 use crate::wire::JournalForm;
+use dioxus::prelude::document;
 use dioxus::prelude::*;
+use std::ops::Deref;
 use use_case_home_wire_client::FormEntry;
 use use_case_home_wire_client::FormId;
 use use_case_home_wire_client::render_to_element;
+use utility_ui::hosh_hosh_ui_dioxus::style_simple::*;
+use utility_ui::hosh_hosh_ui_dioxus::*;
 
 #[derive(Debug, Clone, PartialEq, Routable)]
 pub(crate) enum Route {
@@ -46,7 +50,11 @@ fn RootLayout() -> Element {
         navigator().push(desired_route());
     });
 
+    const STYLES: Asset = asset!("./style.css");
+
     rsx! {
+        StyleInjector {}
+        Stylesheet { href: STYLES }
         Outlet::<Route> {}
     }
 }
@@ -71,6 +79,14 @@ pub(crate) fn App() -> Element {
         }
     }
 }
+
+const FORM_KINDS: [&str; 5] = [
+    "Account",
+    "Branch",
+    "Company",
+    "Account for Branch",
+    "Journal",
+];
 
 #[component]
 fn Home() -> Element {
@@ -108,74 +124,181 @@ fn Home() -> Element {
         )
     });
 
+    let mut add_open = use_signal(|| false);
+
+    const PICKER_CSS: &str = r#"
+        .new-form-item {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            color: var(--brand);
+            cursor: pointer;
+            display: block;
+            font: inherit;
+            font-size: var(--font-size-1);
+            outline: none;
+            padding: var(--space-3) var(--space-4);
+            text-align: left;
+            transition:
+                background-color var(--dur-normal) ease,
+                border-color var(--dur-normal) ease,
+                color var(--dur-normal) ease,
+                transform var(--dur-normal) ease;
+            width: 100%;
+        }
+
+        /* hover: a soft tint and a small slide to the right */
+        .new-form-item:hover {
+            background: var(--hover);
+            border-color: var(--line);
+            transform: translateX(var(--space-1));
+        }
+
+        /* keyboard focus: a visible ring, drawn inside the item */
+        .new-form-item:focus-visible {
+            outline: 2px solid var(--brand);
+            outline-offset: -2px;
+        }
+
+        /* pressed: filled with the brand color, like the secondary button */
+        .new-form-item:active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: var(--on-brand);
+            transform: translateX(var(--space-1)) scale(0.97);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .new-form-item {
+                transition: none;
+            }
+        }
+    "#;
+
     rsx! {
-        use_case_select_default_company_wire_client::Component {
-            sender: move |i| send(use_case_select_default_company_wire_client::Message::Intent(i)),
-            user_name,
-            is_loading: is_loading_companies,
-            companies,
-            branches,
-            selected_company,
-            selected_company_name,
-            selected_branch,
-            selected_branch_name,
-        }
-
         div {
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(AccountForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Account"
+            style: "
+                display: flex;
+                flex-direction: column;
+                gap: var(--space-5);
+                margin: 0 auto;
+                max-width: 960px;
+                padding: var(--space-5);
+                width: 100%;
+            ",
+
+            use_case_select_default_company_wire_client::Component {
+                sender: move |i| send(use_case_select_default_company_wire_client::Message::Intent(i)),
+                user_name,
+                is_loading: is_loading_companies,
+                companies,
+                branches,
+                selected_company,
+                selected_company_name,
+                selected_branch,
+                selected_branch_name,
             }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(BranchForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Branch"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(CompanyForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Company"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(AccountForBranchForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Account for Branch"
-            }
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::AddForm(
-                            Box::new(JournalForm::default()),
-                        ),
-                    ),
-                ),
-                "+ Journal"
+
+            div {
+                style: "
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-5);
+                ",
+                for entry in forms.iter() {
+                    FormInstance { key: "{entry.id:?}", entry: entry.clone() }
+                }
             }
         }
 
-        for entry in forms.iter() {
-            FormInstance { key: "{entry.id:?}", entry: entry.clone() }
+        // floating button, fixed to the bottom left of the window
+        div {
+            style: "
+                bottom: var(--space-5);
+                left: var(--space-5);
+                position: fixed;
+                z-index: 30;
+            ",
+            PrimaryButton {
+                label: "+ Add form",
+                onclick: move |_| add_open.set(true),
+            }
+        }
+
+        if add_open() {
+            div {
+                tabindex: "0",
+                style: "
+                    -webkit-backdrop-filter: blur(6px);
+                    backdrop-filter: blur(6px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    inset: 0;
+                    position: fixed;
+                    z-index: 40;
+                ",
+                onclick: move |_| add_open.set(false),
+                onkeydown: move |e: KeyboardEvent| {
+                    if e.key() == Key::Escape {
+                        add_open.set(false);
+                    }
+                },
+
+                style { {PICKER_CSS} }
+
+                div {
+                    style: "
+                        max-width: 320px;
+                        width: 100%;
+                    ",
+                    onclick: move |e: MouseEvent| e.stop_propagation(),
+
+                    Card {
+                        span {
+                            style: "
+                                color: var(--brand);
+                                display: block;
+                                font-size: var(--font-size-2);
+                                letter-spacing: 0.08em;
+                                margin-bottom: var(--space-2);
+                                opacity: 0.55;
+                                text-transform: uppercase;
+                            ",
+                            "New form"
+                        }
+
+                        div {
+                            role: "dialog",
+                            "aria-label": "Add form",
+                            style: "
+                                display: flex;
+                                flex-direction: column;
+                                gap: var(--space-1);
+                            ",
+
+                            for (index, kind) in FORM_KINDS.iter().enumerate() {
+                                button {
+                                    class: "new-form-item",
+                                    onclick: move |_| {
+                                        let intent = match index {
+                                            0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
+                                            1 => use_case_home_wire_client::Intent::AddForm(Box::new(BranchForm::default())),
+                                            2 => use_case_home_wire_client::Intent::AddForm(Box::new(CompanyForm::default())),
+                                            3 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForBranchForm::default())),
+                                            4 => use_case_home_wire_client::Intent::AddForm(Box::new(JournalForm::default())),
+                                            _ => return,
+                                        };
+                                        send(use_case_home_wire_client::Message::Intent(intent));
+                                        add_open.set(false);
+                                    },
+                                    "{kind}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -186,31 +309,131 @@ fn FormInstance(entry: FormEntry) -> Element {
     let form = entry.form;
 
     let is_loading = form.is_loading();
+    let id_text = format!("{:?}", form_id.deref());
 
     let model_snapshot: TypeGlobalModel = with_model(|m| m.clone());
     let rendered = render_to_element(form.as_ref(), form_id, &model_snapshot, &COMMANDER);
 
-    rsx! {
-        div {
-            button {
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::CopyForm(form_id),
-                    ),
-                ),
-                "Copy"
-            }
-            button {
-                disabled: is_loading,
-                onclick: move |_| send(
-                    use_case_home_wire_client::Message::Intent(
-                        use_case_home_wire_client::Intent::DeleteForm(form_id),
-                    ),
-                ),
-                "X"
+    const FORM_HEADER_CSS: &str = r#"
+        .form-header {
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            column-gap: var(--space-4);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            padding-bottom: var(--space-5);
+            row-gap: var(--space-3);
+        }
+
+        .form-header__id {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+            min-width: 0;
+        }
+
+        .form-header__name {
+            font-size: var(--font-size-1);
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: center;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .form-header__actions {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        /* narrow: the name takes the top row, the id and the actions share the row below */
+        @container (max-width: 560px) {
+            .form-header {
+                grid-template-columns: minmax(0, 1fr) auto;
             }
 
-            {rendered}
+            .form-header__name {
+                font-size: calc(var(--font-size-1) * 1.25);
+                grid-column: 1 / -1;
+                grid-row: 1;
+            }
+
+            .form-header__id {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .form-header__actions {
+                grid-column: 2;
+                grid-row: 2;
+            }
+        }
+    "#;
+
+    rsx! {
+        Card {
+            style { {FORM_HEADER_CSS} }
+
+            div { style: "container-type: inline-size;",
+                div { class: "form-header",
+
+                    div { class: "form-header__id",
+                        TertiaryButton {
+                            label: id_text.clone(),
+                            onclick: move |_| {
+                                let js = format!("navigator.clipboard.writeText({:?})", id_text);
+                                document::eval(&js);
+                            },
+                            description: "Copy Form ID",
+                        }
+                    }
+
+                    label {
+                        class: "form-header__name",
+                        style: "
+                            color: var(--brand);
+                            font-weight: bold;
+                            letter-spacing: 0.05em;
+                            text-transform: uppercase;
+                        ",
+                        {form.name()}
+                    }
+
+                    div {
+                        class: "form-header__actions",
+                        style: "display: flex; gap: var(--space-2);",
+                        SecondaryButton {
+                            label: "Copy",
+                            onclick: move |_| {
+                                send(use_case_home_wire_client::Message::Intent(
+                                    use_case_home_wire_client::Intent::CopyForm(form_id),
+                                ));
+                            },
+                        }
+                        TertiaryButton {
+                            label: "Delete",
+                            disabled: is_loading,
+                            onclick: move |_| {
+                                send(use_case_home_wire_client::Message::Intent(
+                                    use_case_home_wire_client::Intent::DeleteForm(form_id),
+                                ));
+                            },
+                        }
+                    }
+                }
+            }
+
+            div {
+                style: "
+                    min-height: calc(var(--dialog-height) + var(--space-5) * 2);
+                    min-width: calc(var(--dialog-width) + var(--space-5) * 2);
+                    position: relative;
+                    padding-top: var(--space-5);
+                    overflow: hidden;
+                ",
+                {rendered}
+            }
         }
     }
 }
@@ -224,8 +447,12 @@ fn SignIn() -> Element {
                 page.show_dialog.clone(),
                 m.user_id.clone(),
                 m.password.clone(),
-                page.error_user_id().map(|e| format!("{e:?}")),
-                page.error_password().map(|e| format!("{e:?}")),
+                page.error_user_id()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
+                page.error_password()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
                 page.async_state.clone().is_loading(),
             )
         });
@@ -254,8 +481,12 @@ fn SignUp() -> Element {
                 m.user_id.clone(),
                 m.user_name.clone(),
                 m.password.clone(),
-                page.error_user_id().map(|e| format!("{e:?}")),
-                page.error_user_name().map(|e| format!("{e:?}")),
+                page.error_user_id()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
+                page.error_user_name()
+                    .map(|e| WarningAndError::Error(format!("{e:?}")))
+                    .unwrap_or(WarningAndError::None),
                 page.async_state.clone().is_loading(),
             )
         });

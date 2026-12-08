@@ -151,6 +151,10 @@ where
             }
         })
     }
+
+    fn name(&self) -> &str {
+        "create company"
+    }
 }
 
 pub struct WrapperGlobalChange<Mdl> {
