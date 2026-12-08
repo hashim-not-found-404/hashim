@@ -123,6 +123,55 @@ fn Home() -> Element {
 
     let mut add_open = use_signal(|| false);
 
+    const PICKER_CSS: &str = r#"
+        .new-form-item {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            color: var(--brand);
+            cursor: pointer;
+            display: block;
+            font: inherit;
+            font-size: var(--font-size-1);
+            outline: none;
+            padding: var(--space-3) var(--space-4);
+            text-align: left;
+            transition:
+                background-color var(--dur-normal) ease,
+                border-color var(--dur-normal) ease,
+                color var(--dur-normal) ease,
+                transform var(--dur-normal) ease;
+            width: 100%;
+        }
+
+        /* hover: a soft tint and a small slide to the right */
+        .new-form-item:hover {
+            background: var(--hover);
+            border-color: var(--line);
+            transform: translateX(var(--space-1));
+        }
+
+        /* keyboard focus: a visible ring, drawn inside the item */
+        .new-form-item:focus-visible {
+            outline: 2px solid var(--brand);
+            outline-offset: -2px;
+        }
+
+        /* pressed: filled with the brand color, like the secondary button */
+        .new-form-item:active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: var(--on-brand);
+            transform: translateX(var(--space-1)) scale(0.97);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .new-form-item {
+                transition: none;
+            }
+        }
+    "#;
+
     rsx! {
         div {
             style: "
@@ -173,7 +222,6 @@ fn Home() -> Element {
             }
         }
 
-        // form picker, centered on the window
         if add_open() {
             div {
                 tabindex: "0",
@@ -194,7 +242,8 @@ fn Home() -> Element {
                     }
                 },
 
-                // stops clicks inside the card from reaching the backdrop
+                style { {PICKER_CSS} }
+
                 div {
                     style: "
                         max-width: 320px;
@@ -227,19 +276,7 @@ fn Home() -> Element {
 
                             for (index, kind) in FORM_KINDS.iter().enumerate() {
                                 button {
-                                    style: "
-                                        background: transparent;
-                                        border: none;
-                                        border-radius: var(--radius);
-                                        color: var(--brand);
-                                        cursor: pointer;
-                                        display: block;
-                                        font: inherit;
-                                        font-size: var(--font-size-1);
-                                        padding: var(--space-3) var(--space-4);
-                                        text-align: left;
-                                        width: 100%;
-                                    ",
+                                    class: "new-form-item",
                                     onclick: move |_| {
                                         let intent = match index {
                                             0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
