@@ -44,6 +44,7 @@ pub trait FormLocalModel: Any + Debug + Send + Sync + 'static + DynClone {
     /// `UpdaterTrait` uses, so `form_sender` can route back into the
     /// correct form handler.
     fn render(&self, form_id: FormId, model: &dyn Any, commander: &Commander) -> Box<dyn Any>;
+    fn name(&self) -> &str;
 }
 
 clone_trait_object!(FormLocalModel);

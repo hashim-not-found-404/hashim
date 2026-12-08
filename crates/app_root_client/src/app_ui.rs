@@ -77,37 +77,6 @@ pub(crate) fn App() -> Element {
     }
 }
 
-const PAGE: &str = "
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    margin: 0 auto;
-    max-width: 960px;
-    padding: 24px;
-    width: 100%;
-";
-
-const LIST: &str = "
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-";
-
-const CARD_HEADER: &str = "
-    align-items: center;
-    border-bottom: 1px solid var(--glass);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: space-between;
-    padding-bottom: var(--space-5);
-";
-
-const ACTIONS: &str = "
-    display: flex;
-    gap: 8px;
-";
-
 const FORM_KINDS: [&str; 5] = [
     "Account",
     "Branch",
@@ -155,7 +124,16 @@ fn Home() -> Element {
     let kind_names: Vec<String> = FORM_KINDS.iter().map(|k| k.to_string()).collect();
 
     rsx! {
-        div { style: PAGE,
+        div {
+            style: "
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+                margin: 0 auto;
+                max-width: 960px;
+                padding: 24px;
+                width: 100%;
+            ",
 
             use_case_select_default_company_wire_client::Component {
                 sender: move |i| send(use_case_select_default_company_wire_client::Message::Intent(i)),
@@ -186,7 +164,12 @@ fn Home() -> Element {
                 },
             }
 
-            div { style: LIST,
+            div {
+                style: "
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                ",
                 for entry in forms.iter() {
                     FormInstance { key: "{entry.id:?}", entry: entry.clone() }
                 }
@@ -206,42 +189,120 @@ fn FormInstance(entry: FormEntry) -> Element {
     let model_snapshot: TypeGlobalModel = with_model(|m| m.clone());
     let rendered = render_to_element(form.as_ref(), form_id, &model_snapshot, &COMMANDER);
 
+    const FORM_HEADER_CSS: &str = r#"
+        .form-header {
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            column-gap: var(--space-4);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            padding-bottom: var(--space-5);
+            row-gap: var(--space-3);
+        }
+
+        .form-header__id {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+            min-width: 0;
+        }
+
+        .form-header__name {
+            font-size: var(--font-size-1);
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: center;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .form-header__actions {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        /* narrow: the name takes the top row, the id and the actions share the row below */
+        @container (max-width: 560px) {
+            .form-header {
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .form-header__name {
+                font-size: calc(var(--font-size-1) * 1.25);
+                grid-column: 1 / -1;
+                grid-row: 1;
+            }
+
+            .form-header__id {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .form-header__actions {
+                grid-column: 2;
+                grid-row: 2;
+            }
+        }
+    "#;
+
     rsx! {
         Card {
-            div { style: CARD_HEADER,
-                div { style: "display: flex; align-items: center; gap: 12px;",
-                    TertiaryButton {
-                        label: id_text.clone(),
-                        onclick: move |_| {
-                            let js = format!("navigator.clipboard.writeText({:?})", id_text);
-                            document::eval(&js);
-                        },
-                        description: "Copy Form ID",
-                    }
-                }
+            style { {FORM_HEADER_CSS} }
 
-                div { style: ACTIONS,
-                    SecondaryButton {
-                        label: "Copy",
-                        onclick: move |_| {
-                            send(use_case_home_wire_client::Message::Intent(
-                                use_case_home_wire_client::Intent::CopyForm(form_id),
-                            ));
-                        },
+            div { style: "container-type: inline-size;",
+                div { class: "form-header",
+
+                    div { class: "form-header__id",
+                        TertiaryButton {
+                            label: id_text.clone(),
+                            onclick: move |_| {
+                                let js = format!("navigator.clipboard.writeText({:?})", id_text);
+                                document::eval(&js);
+                            },
+                            description: "Copy Form ID",
+                        }
                     }
-                    TertiaryButton {
-                        label: "Delete",
-                        disabled: is_loading,
-                        onclick: move |_| {
-                            send(use_case_home_wire_client::Message::Intent(
-                                use_case_home_wire_client::Intent::DeleteForm(form_id),
-                            ));
-                        },
+
+                    label {
+                        class: "form-header__name",
+                        style: "
+                            color: var(--brand);
+                            font-weight: bold;
+                            letter-spacing: 0.05em;
+                            text-transform: uppercase;
+                        ",
+                        {form.name()}
+                    }
+
+                    div {
+                        class: "form-header__actions",
+                        style: "display: flex; gap: var(--space-2);",
+                        SecondaryButton {
+                            label: "Copy",
+                            onclick: move |_| {
+                                send(use_case_home_wire_client::Message::Intent(
+                                    use_case_home_wire_client::Intent::CopyForm(form_id),
+                                ));
+                            },
+                        }
+                        TertiaryButton {
+                            label: "Delete",
+                            disabled: is_loading,
+                            onclick: move |_| {
+                                send(use_case_home_wire_client::Message::Intent(
+                                    use_case_home_wire_client::Intent::DeleteForm(form_id),
+                                ));
+                            },
+                        }
                     }
                 }
             }
 
-            {rendered}
+            div {
+                style: "padding-top: var(--space-5);",
+                {rendered}
+            }
         }
     }
 }
