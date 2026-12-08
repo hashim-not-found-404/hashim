@@ -121,17 +121,17 @@ fn Home() -> Element {
         )
     });
 
-    let kind_names: Vec<String> = FORM_KINDS.iter().map(|k| k.to_string()).collect();
+    let mut add_open = use_signal(|| false);
 
     rsx! {
         div {
             style: "
                 display: flex;
                 flex-direction: column;
-                gap: 24px;
+                gap: var(--space-5);
                 margin: 0 auto;
                 max-width: 960px;
-                padding: 24px;
+                padding: var(--space-5);
                 width: 100%;
             ",
 
@@ -147,31 +147,116 @@ fn Home() -> Element {
                 selected_branch_name,
             }
 
-            ComboBox {
-                label: "Add form",
-                value: None,
-                list: kind_names,
-                onselect: move |i: usize| {
-                    let intent = match i {
-                        0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
-                        1 => use_case_home_wire_client::Intent::AddForm(Box::new(BranchForm::default())),
-                        2 => use_case_home_wire_client::Intent::AddForm(Box::new(CompanyForm::default())),
-                        3 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForBranchForm::default())),
-                        4 => use_case_home_wire_client::Intent::AddForm(Box::new(JournalForm::default())),
-                        _ => return,
-                    };
-                    send(use_case_home_wire_client::Message::Intent(intent));
-                },
-            }
-
             div {
                 style: "
                     display: flex;
                     flex-direction: column;
-                    gap: 16px;
+                    gap: var(--space-5);
                 ",
                 for entry in forms.iter() {
                     FormInstance { key: "{entry.id:?}", entry: entry.clone() }
+                }
+            }
+        }
+
+        // floating button, fixed to the bottom left of the window
+        div {
+            style: "
+                bottom: var(--space-5);
+                left: var(--space-5);
+                position: fixed;
+                z-index: 30;
+            ",
+            PrimaryButton {
+                label: "+ Add form",
+                onclick: move |_| add_open.set(true),
+            }
+        }
+
+        // form picker, centered on the window
+        if add_open() {
+            div {
+                tabindex: "0",
+                style: "
+                    -webkit-backdrop-filter: blur(6px);
+                    backdrop-filter: blur(6px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    inset: 0;
+                    position: fixed;
+                    z-index: 40;
+                ",
+                onclick: move |_| add_open.set(false),
+                onkeydown: move |e: KeyboardEvent| {
+                    if e.key() == Key::Escape {
+                        add_open.set(false);
+                    }
+                },
+
+                // stops clicks inside the card from reaching the backdrop
+                div {
+                    style: "
+                        max-width: 320px;
+                        width: 100%;
+                    ",
+                    onclick: move |e: MouseEvent| e.stop_propagation(),
+
+                    Card {
+                        span {
+                            style: "
+                                color: var(--brand);
+                                display: block;
+                                font-size: var(--font-size-2);
+                                letter-spacing: 0.08em;
+                                margin-bottom: var(--space-2);
+                                opacity: 0.55;
+                                text-transform: uppercase;
+                            ",
+                            "New form"
+                        }
+
+                        div {
+                            role: "dialog",
+                            "aria-label": "Add form",
+                            style: "
+                                display: flex;
+                                flex-direction: column;
+                                gap: var(--space-1);
+                            ",
+
+                            for (index, kind) in FORM_KINDS.iter().enumerate() {
+                                button {
+                                    style: "
+                                        background: transparent;
+                                        border: none;
+                                        border-radius: var(--radius);
+                                        color: var(--brand);
+                                        cursor: pointer;
+                                        display: block;
+                                        font: inherit;
+                                        font-size: var(--font-size-1);
+                                        padding: var(--space-3) var(--space-4);
+                                        text-align: left;
+                                        width: 100%;
+                                    ",
+                                    onclick: move |_| {
+                                        let intent = match index {
+                                            0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
+                                            1 => use_case_home_wire_client::Intent::AddForm(Box::new(BranchForm::default())),
+                                            2 => use_case_home_wire_client::Intent::AddForm(Box::new(CompanyForm::default())),
+                                            3 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForBranchForm::default())),
+                                            4 => use_case_home_wire_client::Intent::AddForm(Box::new(JournalForm::default())),
+                                            _ => return,
+                                        };
+                                        send(use_case_home_wire_client::Message::Intent(intent));
+                                        add_open.set(false);
+                                    },
+                                    "{kind}"
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
