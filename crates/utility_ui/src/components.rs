@@ -10,8 +10,6 @@ const DIALOG_OVERLAY: &str = "
     justify-content: center;
     align-items: center;
     inset: 0;
-    overflow: hidden;
-    padding: var(--space-5);
     position: absolute;
     z-index: 50;
 ";
@@ -21,11 +19,10 @@ const DIALOG_PANEL: &str = "
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
-    gap: var(--space-4);
-    height: var(--dialog-height);
-    padding: var(--space-5);
+    gap: var(--space-5);
     text-align: center;
-    width: min(100%, 360px);
+    height: var(--dialog-height);
+    width: var(--dialog-width);
 ";
 
 const DIALOG_MESSAGE: &str = "

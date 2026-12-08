@@ -427,6 +427,7 @@ fn FormInstance(entry: FormEntry) -> Element {
             div {
                 style: "
                     min-height: calc(var(--dialog-height) + var(--space-5) * 2);
+                    min-width: calc(var(--dialog-width) + var(--space-5) * 2);
                     position: relative;
                     padding-top: var(--space-5);
                 ",

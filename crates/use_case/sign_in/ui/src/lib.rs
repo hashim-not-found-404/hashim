@@ -26,9 +26,11 @@ pub fn Component(
                     style: "
                         display: flex;
                         flex-direction: column;
-                        gap: 24px;
+                        gap: var(--space-5);
                         position: relative;
                         overflow: hidden;
+                        min-height: var(--dialog-height);
+                        min-width: var(--dialog-width);
                     ",
 
                     DialogComponent {
