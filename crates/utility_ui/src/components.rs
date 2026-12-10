@@ -1,18 +1,18 @@
 use crate::domain::Dialog;
 use dioxus::prelude::*;
+use hosh_hosh_ui_dioxus::style_simple::Overlay;
 use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
 use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
 use hosh_hosh_ui_dioxus::style_simple::TertiaryButton;
 
-const DIALOG_OVERLAY: &str = "
-    background: color-mix(in srgb, var(--on-brand) 70%, transparent);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    inset: 0;
-    position: absolute;
-    z-index: 50;
-";
+const STYLES: Asset = asset!("./style.css");
+
+#[component]
+pub fn AccountingStyle() -> Element {
+    rsx! {
+        Stylesheet { href: STYLES }
+    }
+}
 
 const DIALOG_PANEL: &str = "
     display: flex;
@@ -44,30 +44,50 @@ pub fn DialogComponent(
     match show_dialog {
         Dialog::Hide => rsx! {},
         Dialog::Show => rsx! {
-            div { style: DIALOG_OVERLAY,
-                div { style: DIALOG_PANEL,
-                    label { style: DIALOG_MESSAGE,
-                        "do you want to proceed operation {operation_name} offline"
-                    }
-                    PrimaryButton {
-                        onclick: move |_| dont_wait_for_server_response(()),
-                        label: "Yes",
-                    }
-                    SecondaryButton {
-                        onclick: move |_| wait_for_server_response(()),
-                        label: "No",
-                    }
-                    TertiaryButton {
-                        onclick: move |_| cancel_operation(()),
-                        label: "Cancel",
+            Overlay {
+                div {
+                    style:"
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100%;
+                        width: 100%;
+                    ",
+                    div { style: DIALOG_PANEL,
+                        label { style: DIALOG_MESSAGE,
+                            "do you want to proceed operation {operation_name} offline"
+                        }
+                        PrimaryButton {
+                            onclick: move |_| dont_wait_for_server_response(()),
+                            label: "Yes",
+                        }
+                        SecondaryButton {
+                            onclick: move |_| wait_for_server_response(()),
+                            label: "No",
+                        }
+                        TertiaryButton {
+                            onclick: move |_| cancel_operation(()),
+                            label: "Cancel",
+                        }
                     }
                 }
             }
         },
         Dialog::Error => rsx! {
-            div { style: DIALOG_OVERLAY,
-                div { style: DIALOG_PANEL,
-                    label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
+            Overlay {
+                div {
+                    style:"
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100%;
+                        width: 100%;
+                    ",
+                    div { style: DIALOG_PANEL,
+                        label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
+                    }
                 }
             }
         },

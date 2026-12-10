@@ -17,6 +17,7 @@ use std::ops::Deref;
 use use_case_home_wire_client::FormEntry;
 use use_case_home_wire_client::FormId;
 use use_case_home_wire_client::render_to_element;
+use utility_ui::components::AccountingStyle;
 use utility_ui::hosh_hosh_ui_dioxus::style_simple::*;
 use utility_ui::hosh_hosh_ui_dioxus::*;
 
@@ -50,11 +51,9 @@ fn RootLayout() -> Element {
         navigator().push(desired_route());
     });
 
-    const STYLES: Asset = asset!("./style.css");
-
     rsx! {
         StyleInjector {}
-        Stylesheet { href: STYLES }
+        AccountingStyle {}
         Outlet::<Route> {}
     }
 }
