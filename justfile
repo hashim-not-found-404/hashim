@@ -248,6 +248,9 @@ print_layers name:
 
 ###################################################################################################
 
+update_my_repo:
+    cargo update -p hosh_hosh_ui_dioxus
+
 udeps:
     RUSTFLAGS="-A warnings" cargo +nightly udeps --all-targets
     RUSTFLAGS="-A warnings" cargo +nightly udeps --target wasm32-unknown-unknown
