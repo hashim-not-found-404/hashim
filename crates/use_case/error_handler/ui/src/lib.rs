@@ -3,31 +3,17 @@ use use_case_error_handler_client::Intent;
 use use_case_prelude_ui::*;
 
 const TRIGGER_WRAP: &str = "
+    position: fixed;
     bottom: var(--space-5);
-    position: fixed;
     right: var(--space-5);
-    z-index: 60;
-";
-
-const OVERLAY: &str = "
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    align-items: center;
-    background: var(--scrim);
-    display: flex;
-    inset: 0;
-    justify-content: center;
-    padding: var(--space-5);
-    position: fixed;
-    z-index: 55;
 ";
 
 const CARD_WRAP: &str = "
     display: flex;
-    flex-direction: column;
-    max-height: 80vh;
-    max-width: 640px;
-    width: 100%;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100vw;
 ";
 
 const HEADER: &str = "
@@ -145,7 +131,7 @@ pub fn Component(sender: EventHandler<Intent>, is_expand_all: bool, errors: Erro
         return rsx! {
             div { style: TRIGGER_WRAP,
                 TertiaryButton {
-                    label: "⚠ {count} errors",
+                    label: "{count} errors",
                     onclick: move |_| sender(Intent::ExpandOrCollapseAll),
                 }
             }
@@ -153,20 +139,11 @@ pub fn Component(sender: EventHandler<Intent>, is_expand_all: bool, errors: Erro
     }
 
     rsx! {
-        div { style: TRIGGER_WRAP,
-            TertiaryButton {
-                label: "⚠ {count} errors",
-                onclick: move |_| sender(Intent::ExpandOrCollapseAll),
-            }
-        }
-
-        div {
-            style: OVERLAY,
+        Overlay {
             onclick: move |_| sender(Intent::ExpandOrCollapseAll),
 
             div {
                 style: CARD_WRAP,
-                onclick: move |e: MouseEvent| e.stop_propagation(),
 
                 Card {
                     div { style: HEADER,
