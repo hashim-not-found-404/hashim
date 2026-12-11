@@ -70,11 +70,17 @@ pub(crate) fn App() -> Element {
     });
 
     rsx! {
-        Router::<Route> {}
-        use_case_error_handler_wire_client::Component {
-            sender: move |i| send(use_case_error_handler_wire_client::Message::Intent(i)),
-            is_expand_all,
-            errors,
+        div {
+            style: "
+                height: 100vh;
+                width: 100vw;
+            ",
+            Router::<Route> {}
+            use_case_error_handler_wire_client::Component {
+                sender: move |i| send(use_case_error_handler_wire_client::Message::Intent(i)),
+                is_expand_all,
+                errors,
+            }
         }
     }
 }
@@ -225,33 +231,19 @@ fn Home() -> Element {
         }
 
         if add_open() {
-            div {
-                tabindex: "0",
-                style: "
-                    -webkit-backdrop-filter: blur(6px);
-                    backdrop-filter: blur(6px);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    inset: 0;
-                    position: fixed;
-                    z-index: 40;
-                ",
-                onclick: move |_| add_open.set(false),
-                onkeydown: move |e: KeyboardEvent| {
-                    if e.key() == Key::Escape {
-                        add_open.set(false);
-                    }
-                },
+            style { {PICKER_CSS} }
 
-                style { {PICKER_CSS} }
+            Overlay {
+                onclick: move |_| add_open.set(false),
 
                 div {
                     style: "
-                        max-width: 320px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        height: 100%;
                         width: 100%;
                     ",
-                    onclick: move |e: MouseEvent| e.stop_propagation(),
 
                     Card {
                         span {
