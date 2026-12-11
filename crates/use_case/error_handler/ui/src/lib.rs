@@ -135,7 +135,7 @@ pub fn Component(sender: EventHandler<Intent>, is_expand_all: bool, errors: Erro
             onclick: move |_| sender(Intent::ExpandOrCollapseAll),
 
             Center {
-                Card {
+                CardVisible {
                     div { style: HEADER,
                         h2 { style: TITLE, "Errors ({count})" }
 

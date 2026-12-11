@@ -12,23 +12,13 @@ pub fn AccountingStyle() -> Element {
     }
 }
 
-const DIALOG_PANEL: &str = "
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: stretch;
-    gap: var(--space-5);
-    text-align: center;
-    height: var(--dialog-height);
-    width: var(--dialog-width);
-";
-
 const DIALOG_MESSAGE: &str = "
     color: var(--brand);
     font-family: var(--font-family-1);
     font-size: var(--font-size-1);
     line-height: 1.4;
     margin: 0;
+    text-align: center;
 ";
 
 #[component]
@@ -44,21 +34,24 @@ pub fn DialogComponent(
         Dialog::Show => rsx! {
             Overlay {
                 Center {
-                    div { style: DIALOG_PANEL,
-                        label { style: DIALOG_MESSAGE,
-                            "do you want to proceed operation {operation_name} offline"
-                        }
-                        PrimaryButton {
-                            onclick: move |_| dont_wait_for_server_response(()),
-                            label: "Yes",
-                        }
-                        SecondaryButton {
-                            onclick: move |_| wait_for_server_response(()),
-                            label: "No",
-                        }
-                        TertiaryButton {
-                            onclick: move |_| cancel_operation(()),
-                            label: "Cancel",
+                    Card {
+                        Stack {
+                            gap: Size::Lg,
+                            label { style: DIALOG_MESSAGE,
+                                "do you want to proceed operation {operation_name} offline"
+                            }
+                            PrimaryButton {
+                                onclick: move |_| dont_wait_for_server_response(()),
+                                label: "Yes",
+                            }
+                            SecondaryButton {
+                                onclick: move |_| wait_for_server_response(()),
+                                label: "No",
+                            }
+                            TertiaryButton {
+                                onclick: move |_| cancel_operation(()),
+                                label: "Cancel",
+                            }
                         }
                     }
                 }
@@ -66,8 +59,8 @@ pub fn DialogComponent(
         },
         Dialog::Error => rsx! {
             Overlay {
-                Center {
-                    div { style: DIALOG_PANEL,
+                Card {
+                    Center {
                         label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
                     }
                 }

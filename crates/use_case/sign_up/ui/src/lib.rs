@@ -15,31 +15,23 @@ pub fn Component(
 ) -> Element {
     rsx! {
         Center {
-            Card {
-                div {
-                    style: "
-                        display: flex;
-                        flex-direction: column;
-                        gap: var(--space-5);
-                        overflow: hidden;
-                        position: relative;
-                        min-height: var(--dialog-height);
-                        min-width: var(--dialog-width);
-                    ",
+            CardVisible {
+                DialogComponent {
+                    dont_wait_for_server_response: move || {
+                        sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
+                    },
+                    wait_for_server_response: move || {
+                        sender(Intent::Consent(UserConsent::WaitForServerResponse));
+                    },
+                    cancel_operation: move || {
+                        sender(Intent::Consent(UserConsent::CancelOperation));
+                    },
+                    operation_name: "sign up",
+                    show_dialog,
+                }
 
-                    DialogComponent {
-                        dont_wait_for_server_response: move || {
-                            sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
-                        },
-                        wait_for_server_response: move || {
-                            sender(Intent::Consent(UserConsent::WaitForServerResponse));
-                        },
-                        cancel_operation: move || {
-                            sender(Intent::Consent(UserConsent::CancelOperation));
-                        },
-                        operation_name: "sign up",
-                        show_dialog,
-                    }
+                Stack {
+                    gap: Size::Lg,
 
                     InputField {
                         disabled: is_loading,

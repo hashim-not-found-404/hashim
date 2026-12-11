@@ -242,7 +242,7 @@ fn Home() -> Element {
                         width: 100%;
                     ",
 
-                    Card {
+                    CardVisible {
                         span {
                             style: "
                                 color: var(--brand);
@@ -360,7 +360,7 @@ fn FormInstance(entry: FormEntry) -> Element {
     "#;
 
     rsx! {
-        Card {
+        CardVisible {
             style { {FORM_HEADER_CSS} }
 
             div { style: "container-type: inline-size;",

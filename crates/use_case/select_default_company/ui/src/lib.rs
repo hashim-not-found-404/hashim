@@ -42,7 +42,7 @@ pub fn Component(
     let branch_uuids_for_select = branch_uuids.clone();
 
     rsx! {
-        Card {
+        CardVisible {
             div {
                 style: "
                     display: flex;
