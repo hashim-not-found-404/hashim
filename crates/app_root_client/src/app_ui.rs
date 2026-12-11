@@ -71,11 +71,7 @@ pub(crate) fn App() -> Element {
     });
 
     rsx! {
-        div {
-            style: "
-                height: 100vh;
-                width: 100vw;
-            ",
+        Page {
             Router::<Route> {}
             use_case_error_handler_wire_client::Component {
                 sender: move |i| send(use_case_error_handler_wire_client::Message::Intent(i)),
