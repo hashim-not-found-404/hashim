@@ -8,14 +8,6 @@ const TRIGGER_WRAP: &str = "
     right: var(--space-5);
 ";
 
-const CARD_WRAP: &str = "
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    width: 100vw;
-";
-
 const HEADER: &str = "
     align-items: center;
     border-bottom: 1px solid var(--line);
@@ -142,9 +134,7 @@ pub fn Component(sender: EventHandler<Intent>, is_expand_all: bool, errors: Erro
         Overlay {
             onclick: move |_| sender(Intent::ExpandOrCollapseAll),
 
-            div {
-                style: CARD_WRAP,
-
+            Center {
                 Card {
                     div { style: HEADER,
                         h2 { style: TITLE, "Errors ({count})" }

@@ -1,9 +1,7 @@
 use crate::domain::Dialog;
 use dioxus::prelude::*;
-use hosh_hosh_ui_dioxus::style_simple::Overlay;
-use hosh_hosh_ui_dioxus::style_simple::PrimaryButton;
-use hosh_hosh_ui_dioxus::style_simple::SecondaryButton;
-use hosh_hosh_ui_dioxus::style_simple::TertiaryButton;
+use hosh_hosh_ui_dioxus::style_simple::*;
+use hosh_hosh_ui_dioxus::*;
 
 const STYLES: Asset = asset!("./style.css");
 
@@ -45,15 +43,7 @@ pub fn DialogComponent(
         Dialog::Hide => rsx! {},
         Dialog::Show => rsx! {
             Overlay {
-                div {
-                    style:"
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: center;
-                        align-items: center;
-                        height: 100%;
-                        width: 100%;
-                    ",
+                Center {
                     div { style: DIALOG_PANEL,
                         label { style: DIALOG_MESSAGE,
                             "do you want to proceed operation {operation_name} offline"
@@ -76,15 +66,7 @@ pub fn DialogComponent(
         },
         Dialog::Error => rsx! {
             Overlay {
-                div {
-                    style:"
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: center;
-                        align-items: center;
-                        height: 100%;
-                        width: 100%;
-                    ",
+                Center {
                     div { style: DIALOG_PANEL,
                         label { style: DIALOG_MESSAGE, "sorry you can't proceed now" }
                     }

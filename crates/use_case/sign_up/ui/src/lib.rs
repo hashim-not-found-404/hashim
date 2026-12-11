@@ -14,14 +14,7 @@ pub fn Component(
     is_loading: bool,
 ) -> Element {
     rsx! {
-        div {
-            style: "
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                min-height: 100vh;
-            ",
-
+        Center {
             Card {
                 div {
                     style: "

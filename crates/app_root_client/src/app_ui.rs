@@ -52,6 +52,7 @@ fn RootLayout() -> Element {
     });
 
     rsx! {
+        LayoutInjector {}
         StyleInjector {}
         AccountingStyle {}
         Outlet::<Route> {}
