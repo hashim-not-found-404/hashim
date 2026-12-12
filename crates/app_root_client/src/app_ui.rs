@@ -178,8 +178,7 @@ fn Home() -> Element {
     "#;
 
     rsx! {
-        div {
-            style: "
+        div { style: "
                 display: flex;
                 flex-direction: column;
                 gap: var(--space-5);
@@ -201,8 +200,7 @@ fn Home() -> Element {
                 selected_branch_name,
             }
 
-            div {
-                style: "
+            div { style: "
                     display: flex;
                     flex-direction: column;
                     gap: var(--space-5);
@@ -214,27 +212,21 @@ fn Home() -> Element {
         }
 
         // floating button, fixed to the bottom left of the window
-        div {
-            style: "
+        div { style: "
                 bottom: var(--space-5);
                 left: var(--space-5);
                 position: fixed;
                 z-index: 30;
             ",
-            PrimaryButton {
-                label: "+ Add form",
-                onclick: move |_| add_open.set(true),
-            }
+            PrimaryButton { label: "+ Add form", onclick: move |_| add_open.set(true) }
         }
 
         if add_open() {
             style { {PICKER_CSS} }
 
-            Overlay {
-                onclick: move |_| add_open.set(false),
+            Overlay { onclick: move |_| add_open.set(false),
 
-                div {
-                    style: "
+                div { style: "
                         display: flex;
                         align-items: center;
                         justify-content: center;
@@ -242,9 +234,9 @@ fn Home() -> Element {
                         width: 100%;
                     ",
 
-                    CardVisible {
-                        span {
-                            style: "
+                    CardLook {
+                        Card {
+                            span { style: "
                                 color: var(--brand);
                                 display: block;
                                 font-size: var(--font-size-2);
@@ -253,34 +245,55 @@ fn Home() -> Element {
                                 opacity: 0.55;
                                 text-transform: uppercase;
                             ",
-                            "New form"
-                        }
+                                "New form"
+                            }
 
-                        div {
-                            role: "dialog",
-                            "aria-label": "Add form",
-                            style: "
+                            div {
+                                role: "dialog",
+                                "aria-label": "Add form",
+                                style: "
                                 display: flex;
                                 flex-direction: column;
                                 gap: var(--space-1);
                             ",
 
-                            for (index, kind) in FORM_KINDS.iter().enumerate() {
-                                button {
-                                    class: "new-form-item",
-                                    onclick: move |_| {
-                                        let intent = match index {
-                                            0 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForm::default())),
-                                            1 => use_case_home_wire_client::Intent::AddForm(Box::new(BranchForm::default())),
-                                            2 => use_case_home_wire_client::Intent::AddForm(Box::new(CompanyForm::default())),
-                                            3 => use_case_home_wire_client::Intent::AddForm(Box::new(AccountForBranchForm::default())),
-                                            4 => use_case_home_wire_client::Intent::AddForm(Box::new(JournalForm::default())),
-                                            _ => return,
-                                        };
-                                        send(use_case_home_wire_client::Message::Intent(intent));
-                                        add_open.set(false);
-                                    },
-                                    "{kind}"
+                                for (index, kind) in FORM_KINDS.iter().enumerate() {
+                                    button {
+                                        class: "new-form-item",
+                                        onclick: move |_| {
+                                            let intent = match index {
+                                                0 => {
+                                                    use_case_home_wire_client::Intent::AddForm(
+                                                        Box::new(AccountForm::default()),
+                                                    )
+                                                }
+                                                1 => {
+                                                    use_case_home_wire_client::Intent::AddForm(
+                                                        Box::new(BranchForm::default()),
+                                                    )
+                                                }
+                                                2 => {
+                                                    use_case_home_wire_client::Intent::AddForm(
+                                                        Box::new(CompanyForm::default()),
+                                                    )
+                                                }
+                                                3 => {
+                                                    use_case_home_wire_client::Intent::AddForm(
+                                                        Box::new(AccountForBranchForm::default()),
+                                                    )
+                                                }
+                                                4 => {
+                                                    use_case_home_wire_client::Intent::AddForm(
+                                                        Box::new(JournalForm::default()),
+                                                    )
+                                                }
+                                                _ => return,
+                                            };
+                                            send(use_case_home_wire_client::Message::Intent(intent));
+                                            add_open.set(false);
+                                        },
+                                        "{kind}"
+                                    }
                                 }
                             }
                         }
@@ -360,67 +373,70 @@ fn FormInstance(entry: FormEntry) -> Element {
     "#;
 
     rsx! {
-        CardVisible {
-            style { {FORM_HEADER_CSS} }
+        CardLook {
+            Card {
+                style { {FORM_HEADER_CSS} }
 
-            div { style: "container-type: inline-size;",
-                div { class: "form-header",
+                div { style: "container-type: inline-size;",
+                    div { class: "form-header",
 
-                    div { class: "form-header__id",
-                        TertiaryButton {
-                            label: id_text.clone(),
-                            onclick: move |_| {
-                                let js = format!("navigator.clipboard.writeText({:?})", id_text);
-                                document::eval(&js);
-                            },
-                            description: "Copy Form ID",
+                        div { class: "form-header__id",
+                            TertiaryButton {
+                                label: id_text.clone(),
+                                onclick: move |_| {
+                                    let js = format!("navigator.clipboard.writeText({:?})", id_text);
+                                    document::eval(&js);
+                                },
+                                description: "Copy Form ID",
+                            }
                         }
-                    }
 
-                    label {
-                        class: "form-header__name",
-                        style: "
+                        label {
+                            class: "form-header__name",
+                            style: "
                             color: var(--brand);
                             font-weight: bold;
                             letter-spacing: 0.05em;
                             text-transform: uppercase;
                         ",
-                        {form.name()}
-                    }
-
-                    div {
-                        class: "form-header__actions",
-                        style: "display: flex; gap: var(--space-2);",
-                        SecondaryButton {
-                            label: "Copy",
-                            onclick: move |_| {
-                                send(use_case_home_wire_client::Message::Intent(
-                                    use_case_home_wire_client::Intent::CopyForm(form_id),
-                                ));
-                            },
+                            {form.name()}
                         }
-                        TertiaryButton {
-                            label: "Delete",
-                            disabled: is_loading,
-                            onclick: move |_| {
-                                send(use_case_home_wire_client::Message::Intent(
-                                    use_case_home_wire_client::Intent::DeleteForm(form_id),
-                                ));
-                            },
+
+                        div {
+                            class: "form-header__actions",
+                            style: "display: flex; gap: var(--space-2);",
+                            SecondaryButton {
+                                label: "Copy",
+                                onclick: move |_| {
+                                    send(
+                                        use_case_home_wire_client::Message::Intent(
+                                            use_case_home_wire_client::Intent::CopyForm(form_id),
+                                        ),
+                                    );
+                                },
+                            }
+                            TertiaryButton {
+                                label: "Delete",
+                                disabled: is_loading,
+                                onclick: move |_| {
+                                    send(
+                                        use_case_home_wire_client::Message::Intent(
+                                            use_case_home_wire_client::Intent::DeleteForm(form_id),
+                                        ),
+                                    );
+                                },
+                            }
                         }
                     }
                 }
-            }
 
-            div {
-                style: "
-                    min-height: calc(var(--dialog-height) + var(--space-5) * 2);
-                    min-width: calc(var(--dialog-width) + var(--space-5) * 2);
+                div { style: "
                     position: relative;
                     padding-top: var(--space-5);
                     overflow: hidden;
                 ",
-                {rendered}
+                    {rendered}
+                }
             }
         }
     }

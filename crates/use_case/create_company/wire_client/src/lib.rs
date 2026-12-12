@@ -138,11 +138,7 @@ where
 
         Box::new(rsx! {
             use_case_create_company_ui::Component {
-                sender: move |i| form_sender(
-                    commander_owned.clone(),
-                    form_id,
-                    Message::Intent(i),
-                ),
+                sender: move |i| form_sender(commander_owned.clone(), form_id, Message::Intent(i)),
                 show_dialog: self.inner.show_dialog.clone(),
                 is_loading: self.inner.async_state.clone().is_loading(),
                 company_name: self.inner.company_name.clone(),

@@ -42,79 +42,75 @@ pub fn Component(
     let branch_uuids_for_select = branch_uuids.clone();
 
     rsx! {
-        CardVisible {
-            div {
-                style: "
+        CardLook {
+            Card {
+                div { style: "
                     display: flex;
                     flex-direction: column;
                     gap: 12px;
                     width: 100%;
                 ",
 
-                // the row: USER / company / branch
-                div {
-                    style: "
+                    // the row: USER / company / branch
+                    div { style: "
                         align-items: center;
                         display: flex;
                         flex-wrap: wrap;
                         gap: 12px;
                     ",
 
-                    span {
-                        style: "
+                        span { style: "
                             color: var(--brand);
                             font-size: var(--font-size-1);
                             font-weight: bold;
                             letter-spacing: 0.05em;
                         ",
-                        "{user_name}"
-                    }
+                            "{user_name}"
+                        }
 
-                    div {
-                        style: "
+                        div { style: "
                             flex: 1 1 180px;
                             min-width: 0;
                         ",
-                        ComboBox {
-                            label: "Company",
-                            value: selected_company_name,
-                            list: company_names,
-                            disabled: is_loading,
-                            onselect: move |index: usize| {
-                                if let Some(uuid) = company_uuids_for_select.get(index) {
-                                    sender(Intent::SelectCompany(uuid.clone()));
-                                }
-                            },
+                            ComboBox {
+                                label: "Company",
+                                value: selected_company_name,
+                                list: company_names,
+                                disabled: is_loading,
+                                onselect: move |index: usize| {
+                                    if let Some(uuid) = company_uuids_for_select.get(index) {
+                                        sender(Intent::SelectCompany(uuid.clone()));
+                                    }
+                                },
+                            }
                         }
-                    }
 
-                    div {
-                        style: "
+                        div { style: "
                             flex: 1 1 180px;
                             min-width: 0;
                         ",
-                        ComboBox {
-                            label: "Branch",
-                            value: selected_branch_name,
-                            list: branch_names,
-                            disabled: is_loading || !has_company,
-                            onselect: move |index: usize| {
-                                if let Some(uuid) = branch_uuids_for_select.get(index) {
-                                    sender(Intent::SelectBranch(uuid.clone()));
-                                }
-                            },
+                            ComboBox {
+                                label: "Branch",
+                                value: selected_branch_name,
+                                list: branch_names,
+                                disabled: is_loading || !has_company,
+                                onselect: move |index: usize| {
+                                    if let Some(uuid) = branch_uuids_for_select.get(index) {
+                                        sender(Intent::SelectBranch(uuid.clone()));
+                                    }
+                                },
+                            }
                         }
                     }
-                }
 
-                if let Some(text) = status {
-                    p {
-                        style: "
+                    if let Some(text) = status {
+                        p { style: "
                             color: color-mix(in srgb, var(--brand) 50%, transparent);
                             font-size: var(--font-size-2);
                             margin: 0;
                         ",
-                        "{text}"
+                            "{text}"
+                        }
                     }
                 }
             }

@@ -35,8 +35,7 @@ pub fn DialogComponent(
             Overlay {
                 Center {
                     Card {
-                        Stack {
-                            gap: Size::Lg,
+                        Stack { gap: Size::Lg,
                             label { style: DIALOG_MESSAGE,
                                 "do you want to proceed operation {operation_name} offline"
                             }

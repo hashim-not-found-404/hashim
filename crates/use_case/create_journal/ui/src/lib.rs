@@ -82,8 +82,7 @@ pub fn Component(
                 show_dialog,
             }
 
-            div {
-                style: COLUMN,
+            div { style: COLUMN,
                 InputFieldWithList::<2> {
                     label: "Company",
                     placeholder: "type company name or use default",

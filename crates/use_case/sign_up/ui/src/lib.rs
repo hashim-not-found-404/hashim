@@ -15,67 +15,70 @@ pub fn Component(
 ) -> Element {
     rsx! {
         Center {
-            CardVisible {
-                DialogComponent {
-                    dont_wait_for_server_response: move || {
-                        sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
-                    },
-                    wait_for_server_response: move || {
-                        sender(Intent::Consent(UserConsent::WaitForServerResponse));
-                    },
-                    cancel_operation: move || {
-                        sender(Intent::Consent(UserConsent::CancelOperation));
-                    },
-                    operation_name: "sign up",
-                    show_dialog,
-                }
-
-                Stack {
-                    gap: Size::Lg,
-
-                    InputField {
-                        disabled: is_loading,
-                        label: "Name (Optional)",
-                        oninput: move |event: FormEvent| {
-                            sender(Intent::UserName(event.value()));
+            CardLook {
+                Layers {
+                    DialogComponent {
+                        dont_wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
                         },
-                        value: user_name.unwrap_or_default(),
-                        error: error_user_name,
+                        wait_for_server_response: move || {
+                            sender(Intent::Consent(UserConsent::WaitForServerResponse));
+                        },
+                        cancel_operation: move || {
+                            sender(Intent::Consent(UserConsent::CancelOperation));
+                        },
+                        operation_name: "sign up",
+                        show_dialog,
                     }
 
-                    InputField {
-                        disabled: is_loading,
-                        label: "User Id",
-                        oninput: move |event: FormEvent| {
-                            sender(Intent::UserId(event.value()));
-                        },
-                        value: user_id,
-                        error: error_user_id,
-                    }
+                    Card {
+                        Stack { gap: Size::Lg,
 
-                    PasswordField {
-                        disabled: is_loading,
-                        label: "Password",
-                        oninput: move |event: FormEvent| {
-                            sender(Intent::Password(event.value()));
-                        },
-                        value: password,
-                        error: WarningAndError::None,
-                    }
+                            InputField {
+                                disabled: is_loading,
+                                label: "Name (Optional)",
+                                oninput: move |event: FormEvent| {
+                                    sender(Intent::UserName(event.value()));
+                                },
+                                value: user_name.unwrap_or_default(),
+                                error: error_user_name,
+                            }
 
-                    PrimaryButton {
-                        disabled: is_loading,
-                        onclick: move |_| {
-                            sender(Intent::Submit);
-                        },
-                        label: "Sign Up",
-                    }
-                    TertiaryButton {
-                        disabled: is_loading,
-                        onclick: move |_| {
-                            on_back(());
-                        },
-                        label: "Back",
+                            InputField {
+                                disabled: is_loading,
+                                label: "User Id",
+                                oninput: move |event: FormEvent| {
+                                    sender(Intent::UserId(event.value()));
+                                },
+                                value: user_id,
+                                error: error_user_id,
+                            }
+
+                            PasswordField {
+                                disabled: is_loading,
+                                label: "Password",
+                                oninput: move |event: FormEvent| {
+                                    sender(Intent::Password(event.value()));
+                                },
+                                value: password,
+                                error: WarningAndError::None,
+                            }
+
+                            PrimaryButton {
+                                disabled: is_loading,
+                                onclick: move |_| {
+                                    sender(Intent::Submit);
+                                },
+                                label: "Sign Up",
+                            }
+                            TertiaryButton {
+                                disabled: is_loading,
+                                onclick: move |_| {
+                                    on_back(());
+                                },
+                                label: "Back",
+                            }
+                        }
                     }
                 }
             }

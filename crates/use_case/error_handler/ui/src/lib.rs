@@ -131,59 +131,60 @@ pub fn Component(sender: EventHandler<Intent>, is_expand_all: bool, errors: Erro
     }
 
     rsx! {
-        Overlay {
-            onclick: move |_| sender(Intent::ExpandOrCollapseAll),
+        Overlay { onclick: move |_| sender(Intent::ExpandOrCollapseAll),
 
             Center {
-                CardVisible {
-                    div { style: HEADER,
-                        h2 { style: TITLE, "Errors ({count})" }
+                CardLook {
+                    Card {
+                        div { style: HEADER,
+                            h2 { style: TITLE, "Errors ({count})" }
 
-                        div { style: HEADER_ACTIONS,
-                            SecondaryButton {
-                                label: "Collapse all",
-                                onclick: move |_| sender(Intent::ExpandOrCollapseAll),
-                            }
-                            TertiaryButton {
-                                label: "Delete all",
-                                onclick: move |_| sender(Intent::DeleteAll),
+                            div { style: HEADER_ACTIONS,
+                                SecondaryButton {
+                                    label: "Collapse all",
+                                    onclick: move |_| sender(Intent::ExpandOrCollapseAll),
+                                }
+                                TertiaryButton {
+                                    label: "Delete all",
+                                    onclick: move |_| sender(Intent::DeleteAll),
+                                }
                             }
                         }
-                    }
 
-                    div { style: LIST,
-                        for (index, error) in errors.0.iter().enumerate() {
-                            {
-                                let name = error.name.clone();
-                                let occurrences = error.number_of_errors;
-                                let time = format_unix_ms(error.time_unix_ms);
-                                let back_trace = error.back_trace.clone();
-                                let is_error_expanded = error.is_expand;
+                        div { style: LIST,
+                            for (index, error) in errors.0.iter().enumerate() {
+                                {
+                                    let name = error.name.clone();
+                                    let occurrences = error.number_of_errors;
+                                    let time = format_unix_ms(error.time_unix_ms);
+                                    let back_trace = error.back_trace.clone();
+                                    let is_error_expanded = error.is_expand;
 
-                                rsx! {
-                                    div { style: ROW,
-                                        div { style: ROW_HEAD,
-                                            div { style: ROW_META,
-                                                span { style: COUNT, "×{occurrences}" }
-                                                span { style: NAME, "{name}" }
+                                    rsx! {
+                                        div { style: ROW,
+                                            div { style: ROW_HEAD,
+                                                div { style: ROW_META,
+                                                    span { style: COUNT, "×{occurrences}" }
+                                                    span { style: NAME, "{name}" }
+                                                }
+                                                span { style: TIME, "{time}" }
                                             }
-                                            span { style: TIME, "{time}" }
-                                        }
 
-                                        div { style: ROW_ACTIONS,
-                                            SecondaryButton {
-                                                label: if is_error_expanded { "Hide" } else { "Show" },
-                                                onclick: move |_| sender(Intent::ExpandOrCollapseOne(index)),
+                                            div { style: ROW_ACTIONS,
+                                                SecondaryButton {
+                                                    label: if is_error_expanded { "Hide" } else { "Show" },
+                                                    onclick: move |_| sender(Intent::ExpandOrCollapseOne(index)),
+                                                }
+                                                TertiaryButton {
+                                                    label: "Delete",
+                                                    onclick: move |_| sender(Intent::DeleteOne(index)),
+                                                }
                                             }
-                                            TertiaryButton {
-                                                label: "Delete",
-                                                onclick: move |_| sender(Intent::DeleteOne(index)),
-                                            }
-                                        }
 
-                                        if is_error_expanded {
-                                            if let Some(bt) = back_trace {
-                                                pre { style: BACKTRACE, "{bt}" }
+                                            if is_error_expanded {
+                                                if let Some(bt) = back_trace {
+                                                    pre { style: BACKTRACE, "{bt}" }
+                                                }
                                             }
                                         }
                                     }
