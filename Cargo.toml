@@ -164,7 +164,8 @@ use_case_sign_up_ui.path = "./crates/use_case/sign_up/ui"
 use_case_sign_up_wire_client.path = "./crates/use_case/sign_up/wire_client"
 use_case_sign_up_wire_server.path = "./crates/use_case/sign_up/wire_server"
 
-hosh_hosh_ui_dioxus = { git = "https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git" }
+# hosh_hosh_ui_dioxus.git = "https://github.com/hashim-not-found-404/hosh_hosh_ui_dioxus.git"
+hosh_hosh_ui_dioxus.path = "/home/hashem/Documents/backup_folder_for_hashem/hosh_hosh_ui_dioxus/crates/hosh_hosh_ui_dioxus"
 
 # external in the domain
 anyhow = "1.0.104"

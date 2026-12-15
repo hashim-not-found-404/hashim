@@ -433,7 +433,6 @@ fn FormInstance(entry: FormEntry) -> Element {
                 div { style: "
                     position: relative;
                     padding-top: var(--space-5);
-                    overflow: hidden;
                 ",
                     {rendered}
                 }
