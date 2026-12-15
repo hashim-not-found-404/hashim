@@ -37,8 +37,6 @@ pub fn Component(
             }
 
             Stack { gap: Size::Lg,
-                // the name gets three shares, the currency one.
-                // Both fill their line when they wrap alone.
                 Row { gap: Size::Lg, align: Align::Start,
                     Item { share: Share::Three, min: Size::Md,
                         InputField {

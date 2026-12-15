@@ -1,35 +1,6 @@
 use use_case_create_journal_client::Intent;
 use use_case_prelude_ui::*;
 
-const ROOT: &str = "
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    position: relative;
-    min-height: inherit;
-";
-
-const COLUMN: &str = "
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-5);
-    width: 100%;
-";
-
-const RESOLVED: &str = "
-    color: var(--brand);
-    font-size: var(--font-size-2);
-    margin: 0;
-    opacity: 0.6;
-";
-
-const ACTIONS: &str = "
-    display: flex;
-    justify-content: flex-end;
-    margin-top: auto;
-";
-
 #[component]
 pub fn Component(
     sender: EventHandler<Intent>,
@@ -67,7 +38,7 @@ pub fn Component(
     };
 
     rsx! {
-        div { style: ROOT,
+        Layers {
             DialogComponent {
                 dont_wait_for_server_response: move || {
                     sender(Intent::Consent(UserConsent::DontWaitForServerResponse));
@@ -82,35 +53,44 @@ pub fn Component(
                 show_dialog,
             }
 
-            div { style: COLUMN,
-                InputFieldWithList::<2> {
-                    label: "Company",
-                    placeholder: "type company name or use default",
-                    value: company_name,
-                    disabled: is_loading,
-                    error: company_error,
-                    list: company_rows,
-                    oninput: move |event: FormEvent| {
-                        sender(Intent::CompanyName(event.value()));
-                    },
-                    onselect: move |i: usize| {
-                        sender(Intent::SelectedCompany(i));
-                    },
+            Stack { gap: Size::Lg,
+
+                Row { align: Align::Start,
+                    Item { share: Share::One, min: Size::Md,
+                        InputFieldWithList::<2> {
+                            label: "Company",
+                            placeholder: "type company name or use default",
+                            value: company_name,
+                            disabled: is_loading,
+                            error: company_error,
+                            list: company_rows,
+                            oninput: move |event: FormEvent| {
+                                sender(Intent::CompanyName(event.value()));
+                            },
+                            onselect: move |i: usize| {
+                                sender(Intent::SelectedCompany(i));
+                            },
+                        }
+                    }
                 }
 
                 if let Some(uuid) = resolved_company_uuid {
-                    p { style: RESOLVED, "resolved company: {uuid}" }
+                    p { "resolved company: {uuid}" }
                 }
 
-                InputField {
-                    label: "Journal name",
-                    placeholder: "e.g. Cash movements",
-                    value: name,
-                    disabled: is_loading,
-                    error: name_msg,
-                    oninput: move |event: FormEvent| {
-                        sender(Intent::Name(event.value()));
-                    },
+                Row { align: Align::Start,
+                    Item { share: Share::One, min: Size::Md,
+                        InputField {
+                            label: "Journal name",
+                            placeholder: "e.g. Cash movements",
+                            value: name,
+                            disabled: is_loading,
+                            error: name_msg,
+                            oninput: move |event: FormEvent| {
+                                sender(Intent::Name(event.value()));
+                            },
+                        }
+                    }
                 }
 
                 CheckBox {
@@ -121,15 +101,15 @@ pub fn Component(
                         sender(Intent::IsItContainQuantity(!is_it_contain_quantity));
                     },
                 }
-            }
 
-            div { style: ACTIONS,
-                PrimaryButton {
-                    label: "submit",
-                    disabled: is_loading,
-                    onclick: move |_| {
-                        sender(Intent::Submit);
-                    },
+                Row { justify: Justify::End,
+                    PrimaryButton {
+                        label: "submit",
+                        disabled: is_loading,
+                        onclick: move |_| {
+                            sender(Intent::Submit);
+                        },
+                    }
                 }
             }
         }
